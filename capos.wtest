@@ -1,0 +1,219 @@
+import capos.*
+import viviendas.*
+import enemigos.*
+import artefactos.*
+describe "almacenamiento rolando"{
+    test "rolando encuentra la espada,el libro y el collar, recolecta los 2 primeros artefactos"{
+        assert.equals(2, rolando.capacidadMax())
+        rolando.encontrarArtefacto(espadaDelDestino)
+         assert.equals(#{espadaDelDestino}, rolando.artefactos())
+        assert.equals(1, rolando.cantArtefactos())
+        rolando.encontrarArtefacto(libroDeHechizos)
+        assert.equals(2, rolando.cantArtefactos())
+        assert.equals(#{espadaDelDestino, libroDeHechizos}, rolando.artefactos())
+        rolando.encontrarArtefacto(collarDivino)
+        assert.equals(2, rolando.cantArtefactos())
+        assert.equals(#{espadaDelDestino, libroDeHechizos}, rolando.artefactos())
+    }
+}
+describe "rolando y castillo" {
+  test "rolando encuentra espada y libro, guarda en el castillo, encuentra collar y guarda nuevamente" {
+        assert.equals(2, rolando.capacidadMax())
+        rolando.encontrarArtefacto(espadaDelDestino)
+        assert.equals(1, rolando.cantArtefactos())
+        rolando.encontrarArtefacto(libroDeHechizos)
+        assert.equals(2, rolando.cantArtefactos())
+        rolando.llegarHogar()
+        assert.equals(#{espadaDelDestino,libroDeHechizos}, castillo.artefactos())
+        assert.equals(0, rolando.cantArtefactos())
+        rolando.encontrarArtefacto(collarDivino)
+        assert.equals(1, rolando.cantArtefactos())
+        rolando.llegarHogar()
+        assert.equals(0, rolando.cantArtefactos())
+        assert.equals(#{espadaDelDestino,libroDeHechizos,collarDivino}, castillo.artefactos())
+  }
+}
+describe "conocimiento total sobre las reliquias de rolando"{
+    test "El castillo contiene el collar y la espada,rolando la armadura. Tiene 3 posesiones totales. No posee el libro"{
+        castillo.agregarArtefactos(#{collarDivino,espadaDelDestino})
+        assert.equals(#{collarDivino, espadaDelDestino}, castillo.artefactos())
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+        assert.equals(#{armaduraDeAceroValyrio}, rolando.artefactos())
+        rolando.posesiones()
+        assert.equals(#{collarDivino,espadaDelDestino,armaduraDeAceroValyrio},rolando.posesiones())
+        assert.equals(3, rolando.cantPosesiones())
+        assert.notThat(rolando.esArtObtenido(libroDeHechizos))
+    }
+}
+describe "saber el orden en que encuentra artefactos (lista)" {
+  test "rolando encuntra espada y libro, encunetra collar pero no tiene espacio, va al castillo, encunetra armadura y collar nuevamente" {
+    rolando.encontrarArtefacto(espadaDelDestino)
+    rolando.encontrarArtefacto(libroDeHechizos)
+    rolando.encontrarArtefacto(collarDivino)
+    assert.equals(#{espadaDelDestino,libroDeHechizos}, rolando.artefactos())
+    rolando.llegarHogar()
+    assert.equals(#{}, rolando.artefactos())
+    assert.equals(#{espadaDelDestino,libroDeHechizos}, castillo.artefactos())
+    rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    rolando.encontrarArtefacto(collarDivino)
+    assert.equals(5, rolando.artefactosEncontrados().size())
+    assert.equals([espadaDelDestino,libroDeHechizos,collarDivino,armaduraDeAceroValyrio,collarDivino], rolando.artefactosEncontrados())
+  }
+}
+describe "configuracion de poder de rolando y batalla" {
+  test "simulacion de 3 batallas" {
+    const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    assert.equals(#{espadaDelDestino,collarDivino,armaduraDeAceroValyrio}, rolando.artefactos())
+    assert.equals(5, espadaDelDestino.poderAportadoA(rolando))
+    assert.equals(6, armaduraDeAceroValyrio.poderAportadoA(rolando))
+    assert.equals(3, collarDivino.poderAportadoA(rolando))
+    rolando.luchar()
+    assert.equals(6, rolando.poderBase())
+    assert.equals(3, espadaDelDestino.poderAportadoA(rolando))
+    assert.equals(6, armaduraDeAceroValyrio.poderAportadoA(rolando))
+    assert.equals(3, collarDivino.poderAportadoA(rolando))
+    rolando.luchar()
+    assert.equals(7, rolando.poderBase())
+    assert.equals(3.5, espadaDelDestino.poderAportadoA(rolando))
+    assert.equals(6, armaduraDeAceroValyrio.poderAportadoA(rolando))
+    assert.equals(5, collarDivino.poderAportadoA(rolando))
+    rolando.luchar()
+    assert.equals(8, rolando.poderBase())
+    assert.equals(4, espadaDelDestino.poderAportadoA(rolando))
+    assert.equals(6, armaduraDeAceroValyrio.poderAportadoA(rolando))
+    assert.equals(6, collarDivino.poderAportadoA(rolando))
+  }
+  test "simulacion de poder de pelea"{
+    const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    assert.equals(#{espadaDelDestino,collarDivino,armaduraDeAceroValyrio}, rolando.artefactos())
+    assert.equals(5, espadaDelDestino.poderAportadoA(rolando))
+    assert.equals(6, armaduraDeAceroValyrio.poderAportadoA(rolando))
+    assert.equals(3, collarDivino.poderAportadoA(rolando))
+    assert.equals(19, rolando.poderDePelea())
+  }
+}
+describe "funcionamiento libro de hechizos"{
+  test "gasta el libro de hechizos en 3 luchas, quedando con 8 tanto de poder base como de pelea, ademas de tener el  libro vacio"{
+    const agregarArtefactosCastilloYlibroRolando = {
+      castillo.agregarArtefactos(#{espadaDelDestino,armaduraDeAceroValyrio,collarDivino})
+      rolando.encontrarArtefacto(libroDeHechizos)
+    }
+    agregarArtefactosCastilloYlibroRolando.apply()
+    assert.equals(#{libroDeHechizos}, rolando.artefactos())
+    assert.equals(9,rolando.poderDePelea())
+    rolando.luchar()
+    assert.equals(#{libroDeHechizos}, rolando.artefactos())
+    assert.equals(2, libroDeHechizos.hechizos().size())
+    assert.equals(12,rolando.poderDePelea())
+    rolando.luchar()
+    assert.equals(#{libroDeHechizos}, rolando.artefactos())
+    assert.equals(1, libroDeHechizos.hechizos().size())
+    assert.equals(14,rolando.poderDePelea())
+    rolando.luchar()
+    assert.equals(#{libroDeHechizos}, rolando.artefactos())
+    assert.equals(0, libroDeHechizos.hechizos().size())
+    assert.equals(8,rolando.poderDePelea())
+  }
+}
+describe "ejemplo de enemigos"{
+    /*Bueno recien en el punto 2.3 cai que puedo comentar sobre que significa las abreviaciones en vez de poner el termino entero
+    pb = poder base  arts = artefactos*/
+  test "rolando con 5 de pb y 3 arts(espada,armor,collar), puede vencer a archibaldo y astra, x lo tanto puede conquistar el palacio de marmol y la torre marfil"{
+    const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    assert.equals(#{archibaldo,astra}, rolando.enemigosAVencerConPoder())
+    assert.equals([palacioMarmol,torreMarfil], rolando.moradasAConquistarConPoder())
+    //recordar que map en wlk devuelve una lista independientemente lo que le pases
+  }
+}
+  describe "ejemplo de metodo esPoderoso" {
+    test "rolando con el poder del ejemplo anterior no deberia ser poderoso" {
+      const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    assert.notThat(rolando.esPoderoso())
+  }
+    test "rolando con los 3 artefactos y 10 de pb deberia ser poderoso"{
+      const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    rolando.poderBase(10)
+    assert.that(rolando.esPoderoso())
+  }
+}
+  describe "ejemplo artefacto falta"{
+    test "rolando tiene un artefacto fatal para enfrentar a Astra"{
+      const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    rolando.poderBase(15)
+    assert.that(rolando.tieneArtefactoFatalPara(astra))
+    assert.equals(espadaDelDestino, rolando.artefactoFatalPara(astra))
+  }
+
+    test "rolando si le gana a caterina en poder y tiene artefacto fatal"{
+      /*segun enunciado el poder de rolando es:
+       (15 pb + 15 espada + 3 collar + 6 armadura) = 39, y el de caterina es 28, esto deberia tirar error ya que no cumple*/
+      const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    rolando.poderBase(15)
+    assert.that(rolando.tieneArtefactoFatalPara(caterina))
+    assert.equals(espadaDelDestino, rolando.artefactoFatalPara(astra))
+    }
+    test "rolando no le gana a caterina en poder y tiene artefacto fatal"{
+      /*ya que en el enunciado no le gana le bajamos el pb a rolando
+       (5 pb + 5 espada + 3 collar + 6 armadura) = 19, y el de caterina es 28, ahora deberia ganar caterina*/
+      const bloqueArtefactos = {
+        rolando.encontrarArtefacto(espadaDelDestino)
+        rolando.encontrarArtefacto(collarDivino)
+        rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    } 
+    rolando.capacidadMax(3)
+    assert.equals(3, rolando.capacidadMax())
+    bloqueArtefactos.apply()
+    assert.notThat(rolando.tieneArtefactoFatalPara(caterina))
+
+    }
+}
+
