@@ -10,6 +10,9 @@ object castillo {
     method artefactoMasPoderoso(personaje){
       return artefactos.max({artefacto => artefacto.poderAportadoA(personaje)})
     }
+    method mayorPoderDeArtefactoEnHogar(personaje){
+      return artefactos.map({ artefacto => artefacto.poderAportadoA(personaje)}).max()
+    }
 }
 object fortalezaAcero{
   const artefactos = #{}

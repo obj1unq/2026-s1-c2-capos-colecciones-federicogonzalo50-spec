@@ -1,35 +1,48 @@
 import capos.*
 import viviendas.*
 object espadaDelDestino {
-  var cantidadUsos = 1
+  var fueUsada = false
   const porcentajePostPrimerUso = 0.5
   method poderAportadoA(persona) {
-    return if (cantidadUsos==1){
-      persona.poderBase()
-    } else {(persona.poderBase()*porcentajePostPrimerUso)}
+    return if (fueUsada){
+      self.poderEspadaUsada(persona)
+    } else {
+      persona.poderBase()}
   }
-  method cantidadUsos() = cantidadUsos
-  method cantidadUsos(cant) {
-    cantidadUsos = cant
+  method poderEspadaUsada(persona) {
+    return persona.poderBase()*porcentajePostPrimerUso
   }
+  method fueUsada() = fueUsada
   method usar(){
-    cantidadUsos = cantidadUsos + 1
+    fueUsada = true
+  }
+  method esFatalPara(personaje, enemigo){
+    const poderArtefacto = self.poderAportadoA(personaje)
+    return enemigo.puedeSerVencidoPor(poderArtefacto)
   } 
 }
 object libroDeHechizos {
   const hechizos = [bendicion,invisibilidad,invocacion]
   method poderAportadoA(persona) {
-    if (hechizos.size()>=1){
-      return hechizos.first().poderHechizoA(persona)
-
-    } else { return 0}
+    return if (not hechizos.isEmpty()){
+      self.poderDelHechizoActual(persona)
+    } else { 
+     0
+    }
+  }
+  method poderDelHechizoActual(persona){
+    return hechizos.first().poderHechizoA(persona)
   }
   method hechizos() = hechizos
   method usar() {
-    if (hechizos.size()>=1){
+    if (not hechizos.isEmpty()){
       hechizos.remove(hechizos.first())
     }
   }
+    method esFatalPara(personaje, enemigo){
+    const poderArtefacto = self.poderAportadoA(personaje)
+    return enemigo.puedeSerVencidoPor(poderArtefacto)
+  } 
 }
 object bendicion {
   const aporte = 4
@@ -39,7 +52,7 @@ object invisibilidad{
   method poderHechizoA(persona) = persona.poderBase() 
 }
 object invocacion{
-  method poderHechizoA(persona) = persona.artefactoMasPoderosoMorada().poderAportadoA(persona)
+  method poderHechizoA(persona) = persona.mayorPoderDeArtefactoEnHogar()
 }
 object collarDivino {
   var cantidadUsos = 0
@@ -47,18 +60,22 @@ object collarDivino {
   const aporteXBatalla = 1
   method poderAportadoA(persona) {
     return if (persona.poderBase()>6){
-      aporteBase + (aporteXBatalla*cantidadUsos)
-    }else {aporteBase}
+      self.poderBonificado()
+    }else {
+      aporteBase
+    }
   }
-  method cantidadUsos() = cantidadUsos
-  method cantidadUsos(cant) {
-    cantidadUsos = cant
+  method poderBonificado(){
+    return aporteBase + (aporteXBatalla*cantidadUsos)
   }
-  method aporteBase() = aporteBase
   method aporteXBatalla() = aporteXBatalla
   
   method usar(){
     cantidadUsos = cantidadUsos + 1
+  }
+    method esFatalPara(personaje, enemigo){
+    const poderArtefacto = self.poderAportadoA(personaje)
+    return enemigo.puedeSerVencidoPor(poderArtefacto)
   } 
 }
 object armaduraDeAceroValyrio {
@@ -68,4 +85,8 @@ object armaduraDeAceroValyrio {
   }
   method usar(){
   }
+    method esFatalPara(personaje, enemigo){
+    const poderArtefacto = self.poderAportadoA(personaje)
+    return enemigo.puedeSerVencidoPor(poderArtefacto)
+  } 
 }

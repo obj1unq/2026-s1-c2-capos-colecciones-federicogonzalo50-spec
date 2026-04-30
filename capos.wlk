@@ -10,20 +10,26 @@ object rolando {
     const hogar = castillo
     var poderBase = 5
     method poderDePelea(){
-      return (poderBase + (self.artefactos().sum({ artefacto => artefacto.poderAportadoA(self)})))
+      return (poderBase + self.poderDeArtefactos())
+    }
+    method poderDeArtefactos(){
+      return artefactos.sum({ artefacto => artefacto.poderAportadoA(self)})
     }
     method luchar() {
-      self.artefactos().forEach({artefacto => artefacto.usar()})
-      self.poderBase(poderBase+1)
+      artefactos.forEach({artefacto => artefacto.usar()})
+      poderBase= poderBase + 1
     }
     method encontrarArtefacto(art){
-      self.artefactoEncontrado(art)
-        if (self.verificarMochila()){
-             artefactos.add(art)
-        } else 
-            self.artefactos()
+      self.agregarArtefactoEncontrado(art)
+      self.guardarSiHayLugar(art)
+
     }
-    method artefactoEncontrado(art) {
+    method guardarSiHayLugar(art){
+      if (self.verificarMochila()){
+             artefactos.add(art)
+        }
+    }
+    method agregarArtefactoEncontrado(art) {
        artefactosEncontrados.add(art)
     }
     method artefactosEncontrados() = artefactosEncontrados 
@@ -44,10 +50,7 @@ object rolando {
 
     }
     method posesiones() {
-        const allPosesions = #{}
-        allPosesions.addAll(artefactos)
-        allPosesions.addAll(hogar.artefactos()) //hardcoded pero no voy a crear un var para algo que no cambia
-        return allPosesions
+        return artefactos.union(hogar.artefactos())
     }
     method cantPosesiones() = self.posesiones().size()
 
@@ -62,6 +65,7 @@ object rolando {
     method artefactoMasPoderosoMorada(){
       return hogar.artefactoMasPoderoso(self)
     }
+    method mayorPoderDeArtefactoDeHogar() = hogar.mayorPoderDeArtefactoDeHogar(self) 
     method enemigosAVencerConPoder() {
       return enemigos.filter({enemigo =>enemigo.poderBatallaEnemigo()<self.poderDePelea()} )
     }
