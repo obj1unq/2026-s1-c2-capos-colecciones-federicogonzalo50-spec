@@ -1,8 +1,8 @@
 import enemigos.*
 import viviendas.*
 import artefactos.*
+import erethia.*
 
-const enemigos = #{caterina,archibaldo,astra}
 object rolando {
     var capacidadMax = 2
     const artefactos = #{}
@@ -66,21 +66,9 @@ object rolando {
       return hogar.artefactoMasPoderoso(self)
     }
     method mayorPoderDeArtefactoDeHogar() = hogar.mayorPoderDeArtefactoDeHogar(self) 
-    method enemigosAVencerConPoder() {
-      return enemigos.filter({enemigo =>enemigo.poderBatallaEnemigo()<self.poderDePelea()} )
-    }
-    method moradasAConquistarConPoder(){
-      return self.enemigosAVencerConPoder().map({enemigo => enemigo.hogar()})
-    }
-    method esPoderoso(){
-      return enemigos.all({enemigo => enemigo.poderBatallaEnemigo()<self.poderDePelea()})
-    } 
-    method esArtefactoFatalPara(art,enemigo){
-      return (self.poderBase()+art.poderAportadoA(self))>(enemigo.poderBatallaEnemigo())
-    }
-    method tieneArtefactoFatalPara(enemigo) = artefactos.any({ artefacto => self.esArtefactoFatalPara(artefacto, enemigo)})
+    method tieneArtefactoFatalPara(enemigo) = artefactos.any({ artefacto => artefacto.esFatalPara(self, enemigo)})
 
-    method artefactoFatalPara(enemigo) = artefactos.find({artefacto =>self.esArtefactoFatalPara(artefacto,enemigo)})  
+    method artefactoFatalPara(enemigo) = artefactos.find({artefacto =>artefacto.esFatalPara(self,enemigo)})  
 }
 
 

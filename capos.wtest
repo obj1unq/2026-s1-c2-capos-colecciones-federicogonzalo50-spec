@@ -1,3 +1,4 @@
+import erethia.*
 import capos.*
 import viviendas.*
 import enemigos.*
@@ -137,12 +138,18 @@ describe "ejemplo de enemigos"{
         rolando.encontrarArtefacto(espadaDelDestino)
         rolando.encontrarArtefacto(collarDivino)
         rolando.encontrarArtefacto(armaduraDeAceroValyrio)
-    } 
+    }
+    const agregarEnemigos = {
+      erethia.agregarEnemigo(archibaldo)
+      erethia.agregarEnemigo(astra)
+      erethia.agregarEnemigo(caterina)
+    }
     rolando.capacidadMax(3)
     assert.equals(3, rolando.capacidadMax())
     bloqueArtefactos.apply()
-    assert.equals(#{archibaldo,astra}, rolando.enemigosAVencerConPoder())
-    assert.equals([palacioMarmol,torreMarfil], rolando.moradasAConquistarConPoder())
+    agregarEnemigos.apply()
+    assert.equals(#{archibaldo,astra}, erethia.enemigosAVencerConPoder(rolando))
+    assert.equals([palacioMarmol,torreMarfil], erethia.moradasAConquistarConPoder(rolando))
     //recordar que map en wlk devuelve una lista independientemente lo que le pases
   }
 }
@@ -152,23 +159,35 @@ describe "ejemplo de enemigos"{
         rolando.encontrarArtefacto(espadaDelDestino)
         rolando.encontrarArtefacto(collarDivino)
         rolando.encontrarArtefacto(armaduraDeAceroValyrio)
-    } 
+    }
+    const settearEnemigos = {
+        erethia.agregarEnemigo(archibaldo)
+        erethia.agregarEnemigo(astra)
+        erethia.agregarEnemigo(caterina)
+    }
     rolando.capacidadMax(3)
     assert.equals(3, rolando.capacidadMax())
     bloqueArtefactos.apply()
-    assert.notThat(rolando.esPoderoso())
+    settearEnemigos.apply()
+    assert.notThat(erethia.esPoderoso(rolando))
   }
     test "rolando con los 3 artefactos y 10 de pb deberia ser poderoso"{
       const bloqueArtefactos = {
         rolando.encontrarArtefacto(espadaDelDestino)
         rolando.encontrarArtefacto(collarDivino)
         rolando.encontrarArtefacto(armaduraDeAceroValyrio)
+    }
+    const settearEnemigos = {
+        erethia.agregarEnemigo(archibaldo)
+        erethia.agregarEnemigo(astra)
+        erethia.agregarEnemigo(caterina)
     } 
     rolando.capacidadMax(3)
     assert.equals(3, rolando.capacidadMax())
     bloqueArtefactos.apply()
+    settearEnemigos.apply()
     rolando.poderBase(10)
-    assert.that(rolando.esPoderoso())
+    assert.that(erethia.esPoderoso(rolando))
   }
 }
   describe "ejemplo artefacto falta"{
@@ -186,7 +205,7 @@ describe "ejemplo de enemigos"{
     assert.equals(espadaDelDestino, rolando.artefactoFatalPara(astra))
   }
 
-    test "rolando si le gana a caterina en poder y tiene artefacto fatal"{
+    test "rolando le gana a astra en poder y tiene artefacto fatal"{
       /*segun enunciado el poder de rolando es:
        (15 pb + 15 espada + 3 collar + 6 armadura) = 39, y el de caterina es 28, esto deberia tirar error ya que no cumple*/
       const bloqueArtefactos = {
@@ -198,7 +217,7 @@ describe "ejemplo de enemigos"{
     assert.equals(3, rolando.capacidadMax())
     bloqueArtefactos.apply()
     rolando.poderBase(15)
-    assert.that(rolando.tieneArtefactoFatalPara(caterina))
+    assert.that(rolando.tieneArtefactoFatalPara(astra))
     assert.equals(espadaDelDestino, rolando.artefactoFatalPara(astra))
     }
     test "rolando no le gana a caterina en poder y tiene artefacto fatal"{

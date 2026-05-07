@@ -1,5 +1,7 @@
 import capos.*
 import viviendas.*
+import erethia.*
+import enemigos.*
 object espadaDelDestino {
   var fueUsada = false
   const porcentajePostPrimerUso = 0.5
@@ -17,8 +19,7 @@ object espadaDelDestino {
     fueUsada = true
   }
   method esFatalPara(personaje, enemigo){
-    const poderArtefacto = self.poderAportadoA(personaje)
-    return enemigo.puedeSerVencidoPor(poderArtefacto)
+    return enemigo.puedeSerVencidoPor(self.poderAportadoA(personaje))
   } 
 }
 object libroDeHechizos {
@@ -39,9 +40,8 @@ object libroDeHechizos {
       hechizos.remove(hechizos.first())
     }
   }
-    method esFatalPara(personaje, enemigo){
-    const poderArtefacto = self.poderAportadoA(personaje)
-    return enemigo.puedeSerVencidoPor(poderArtefacto)
+  method esFatalPara(personaje, enemigo){
+    return enemigo.puedeSerVencidoPor(self.poderAportadoA(personaje))
   } 
 }
 object bendicion {
@@ -52,12 +52,12 @@ object invisibilidad{
   method poderHechizoA(persona) = persona.poderBase() 
 }
 object invocacion{
-  method poderHechizoA(persona) = persona.mayorPoderDeArtefactoEnHogar()
+  method poderHechizoA(persona) = persona.mayorPoderDeArtefactoDeHogar()
 }
 object collarDivino {
   var cantidadUsos = 0
   const aporteBase = 3
-  const aporteXBatalla = 1
+
   method poderAportadoA(persona) {
     return if (persona.poderBase()>6){
       self.poderBonificado()
@@ -66,16 +66,14 @@ object collarDivino {
     }
   }
   method poderBonificado(){
-    return aporteBase + (aporteXBatalla*cantidadUsos)
+    return aporteBase + (cantidadUsos)
   }
-  method aporteXBatalla() = aporteXBatalla
   
   method usar(){
     cantidadUsos = cantidadUsos + 1
   }
-    method esFatalPara(personaje, enemigo){
-    const poderArtefacto = self.poderAportadoA(personaje)
-    return enemigo.puedeSerVencidoPor(poderArtefacto)
+  method esFatalPara(personaje, enemigo){
+    return enemigo.puedeSerVencidoPor(self.poderAportadoA(personaje))
   } 
 }
 object armaduraDeAceroValyrio {
@@ -85,8 +83,7 @@ object armaduraDeAceroValyrio {
   }
   method usar(){
   }
-    method esFatalPara(personaje, enemigo){
-    const poderArtefacto = self.poderAportadoA(personaje)
-    return enemigo.puedeSerVencidoPor(poderArtefacto)
-  } 
+  method esFatalPara(personaje, enemigo){
+    return enemigo.puedeSerVencidoPor(self.poderAportadoA(personaje))
+  }  
 }
